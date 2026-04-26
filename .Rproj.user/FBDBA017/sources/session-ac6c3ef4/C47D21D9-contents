@@ -1,0 +1,75 @@
+---
+title: "Analys av försäkringskostnader"
+format: html
+---
+
+```{r}
+#| include: false
+library(tidyverse)
+
+source("scripts/01_load_data.R")
+source("scripts/02_clean_data.R")
+source("scripts/03_descriptive_analysis.R")
+source("scripts/04_regression_analysis.R")
+```
+
+**Inledning**
+
+Syftet med denna analysen är att undersöka vilka faktorer som påverkar försäkringskostnader.
+
+**Dataförståelse**
+```{r}
+glimpse(insurance) 
+dim(insurance) 
+colSums(is.na(insurance))
+```
+Datasetet inehåller 14 variabler och 1100 observationer. Variablerna består både av kategoriska och numeriska typer. En del saknade värden konstaterades främst i BMI och annual_chekups.
+
+**Datastädning**
+```{r}
+colSums(is.na(insurance_clean)) 
+glimpse(insurance_clean)
+```
+Under datastädningen fanns det inkonsekventer i de kategoriska variabel så som exta mellanslag och användning av små och stora bokstäver. Dessa standardiserades för att säkerställa kategorier samt att undivika att samma värde behandlas som två olika under analysen. En ny variabel skapades "bmi_category" för att dela in i olika viktklasser. Slutligen omvandlades de kategoriska variablerna till faktorer för att kunna användas bättre i regressionsanalysen
+
+**Beskrivande analys**
+
+*Fördelning av kostnader*
+```{r}
+ggplot(insurance_clean, aes(x = charges)) + geom_histogram(bins = 30, fill = "steelblue", color = "white")
+```
+
+Fördelningen är högerskev vilket visar på att de flesta har en relativ låg kostnad medan ett fåtal har mycket höga.
+
+*Rökning och kostnader*
+```{r}
+ggplot(insurance_clean, aes(x = smoker, y = charges, fill = smoker)) + geom_boxplot()
+```
+
+Fördelningen visar på att rökare har betydligt högre kostnad än icke-rökare vilket tyder på att rökning är en viktig faktor.
+
+*Ålder och kostnad*
+```{r}
+ggplot(insurance_clean, aes(x = age, y = charges)) + geom_point(alpha = 0.5) + geom_smooth(method = "lm", color = "red")
+```
+Scatterploten visar att det finns ett positivt samband mellan ålder och kostnad där vi kan notera att kostnad ökar med stigande ålder. Vi kan även se några outliers samt att spridningen är stor detta visar på att ålder inte förklarar allt.
+
+*BMI-kategori och kostnad* 
+```{r}
+ggplot(insurance_clean, aes(x = bmi_category, y = charges, fill = bmi_category)) + geom_boxplot()
+```
+Spridningen i kostnader är större för grupper med högre BMI, detta tyder på att variationen i kostnad ökar i samband med ökad BMI. Även här kan vi se några extremvärden vilket indikerar på att ett fåtal individer har väldigt höga kostnader. Detta pekar på att högre BMI är kopplat till högre kostnad.
+
+**Regressionsanalys**
+```{r}
+summary(model)
+```
+Resultatet visar på att rökning är den största faktorn till ökad kostnad. Rökare har i genomsnitt 7800kr högre kostnad än icke-rökare.
+
+Ålder och BMI har också en påverkan i kostnader. Träningsnivå visar att individer som tränar mindre har högre kostnader. Antal barn har egentligen inte någon stor påverkan på kostnad.
+
+Vi kan även notera att modellen har en förklarningsgrad(R²) på cirka 56% vilket innebär att modellen kan förklara majoriteten av variationen men inte allt och det kan vara allt från livstill till genetik.
+
+**Slutsats** 
+
+Analysen visar att den största faktorn till försäkringskostnad är rökning. Även BMI och ålder har viss betydelse. Modellen förklarar cirka 56% av variationen vilket visar på att det finns andra faktorer som inte är med i analysen.

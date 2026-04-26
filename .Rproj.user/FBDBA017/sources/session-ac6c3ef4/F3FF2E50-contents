@@ -1,0 +1,5 @@
+ggplot(insurance_clean, aes(x = charges)) +
+  geom_histogram(bins = 30, fill = "steelblue", color = "white") +
+  labs(title = "Fördelning av försäkringskostnader",
+       x = "Kostnad",
+       y = "Antal")

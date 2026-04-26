@@ -1,0 +1,1 @@
+"0","ggplot(insurance_clean, aes(x = age, y = charges)) + geom_point(alpha = 0.5) + geom_smooth(method = ""lm"", color = ""red"")"

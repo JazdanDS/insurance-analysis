@@ -1,1 +1,0 @@
-"0","ggplot(insurance_clean, aes(x = smoker, y = charges, fill = smoker)) + geom_boxplot()"

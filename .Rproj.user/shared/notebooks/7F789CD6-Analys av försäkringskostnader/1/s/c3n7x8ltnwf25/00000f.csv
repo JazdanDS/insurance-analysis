@@ -1,1 +1,0 @@
-"0","ggplot(insurance_clean, aes(x = bmi_category, y = charges, fill = bmi_category)) + geom_boxplot()"
